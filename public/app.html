@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VRMS — Dashboard</title>
+  <meta name="description" content="Vehicle Rental Management System — Dashboard">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app-layout">
+
+  <!-- ═══════════════ SIDEBAR ═══════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">VR<span>M</span>S</div>
+      <div class="sidebar-role" id="sidebar-role">Loading…</div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- Injected by JS based on role -->
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">…</div>
+          <div class="user-email" id="user-email">…</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════ MAIN ═══════════════ -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right">
+        <span id="topbar-role-badge" class="badge"></span>
+      </div>
+    </header>
+    <main class="page-content" id="page-content">
+      <div class="loading"><div class="spinner"></div>Loading…</div>
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- Rent Modal -->
+<div class="modal-overlay" id="modal-rent">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">🚗 Rent Vehicle</h2>
+      <button class="modal-close" onclick="closeModal('modal-rent')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="rent-vehicle-info" style="margin-bottom:18px;padding:14px;background:var(--glass);border:1px solid var(--border);border-radius:var(--radius-sm)"></div>
+      <div class="form-group">
+        <label class="form-label" for="rent-return-time">Expected Return Date & Time</label>
+        <input class="form-input" type="datetime-local" id="rent-return-time" oninput="updateCostPreview()">
+      </div>
+      <div id="rent-cost-preview" class="cost-preview" style="display:none">
+        <div class="cost-preview-title">⚡ Estimated Cost</div>
+        <div class="cost-preview-amount" id="rent-cost-amount">₹0</div>
+        <div class="cost-preview-note" id="rent-cost-note">Based on duration × rate. Final cost calculated on return.</div>
+      </div>
+      <div class="auth-error" id="rent-error" style="margin-top:14px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-rent')">Cancel</button>
+      <button class="btn btn-primary" id="rent-confirm-btn" onclick="confirmRent()">Confirm Booking</button>
+    </div>
+  </div>
+</div>
+
+<!-- Return Modal -->
+<div class="modal-overlay" id="modal-return">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">✅ Return Vehicle</h2>
+      <button class="modal-close" onclick="closeModal('modal-return')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);margin-bottom:18px;font-size:0.9rem">
+        Final billing will be calculated based on actual return time. Late fees may apply.
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="return-payment-method">Payment Method</label>
+        <select class="form-input filter-select" id="return-payment-method">
+          <option value="cash">💵 Cash</option>
+          <option value="upi">📱 UPI</option>
+          <option value="card">💳 Card</option>
+          <option value="wallet">👛 Wallet</option>
+        </select>
+      </div>
+      <div class="auth-error" id="return-error" style="margin-top:14px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-return')">Cancel</button>
+      <button class="btn btn-success" id="return-confirm-btn" onclick="confirmReturn()">✅ Confirm Return</button>
+    </div>
+  </div>
+</div>
+
+<!-- Extend Modal -->
+<div class="modal-overlay" id="modal-extend">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">⏳ Extend Rental</h2>
+      <button class="modal-close" onclick="closeModal('modal-extend')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="extend-hours">Additional Hours</label>
+        <input class="form-input" type="number" id="extend-hours" min="1" max="48" value="2" placeholder="e.g. 2">
+      </div>
+      <div class="auth-error" id="extend-error" style="margin-top:14px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-extend')">Cancel</button>
+      <button class="btn btn-primary" id="extend-confirm-btn" onclick="confirmExtend()">Extend Rental</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal-overlay" id="modal-cancel">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title">❌ Cancel Rental</h2>
+      <button class="modal-close" onclick="closeModal('modal-cancel')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px">
+        <strong style="color:#f87171">⚠️ Cancellation Policy:</strong>
+        <ul style="margin-top:8px;padding-left:18px;font-size:0.85rem;color:var(--text2);line-height:1.8">
+          <li>&gt; 12 hours before start → 90% refund</li>
+          <li>6–12 hours before start → 50% refund</li>
+          <li>&lt; 6 hours before start → No refund</li>
+        </ul>
+      </div>
+      <p style="font-size:0.9rem;color:var(--text2)">Are you sure you want to cancel this rental?</p>
+      <div class="auth-error" id="cancel-error" style="margin-top:14px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-cancel')">Keep Rental</button>
+      <button class="btn btn-danger" id="cancel-confirm-btn" onclick="confirmCancel()">Cancel Rental</button>
+    </div>
+  </div>
+</div>
+
+<!-- Invoice Modal -->
+<div class="modal-overlay" id="modal-invoice">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <h2 class="modal-title">🧾 Invoice</h2>
+      <button class="modal-close" onclick="closeModal('modal-invoice')">✕</button>
+    </div>
+    <div class="modal-body" id="invoice-body">
+      <div class="loading"><div class="spinner"></div>Generating invoice…</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-invoice')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin: Add/Edit Vehicle Modal -->
+<div class="modal-overlay" id="modal-vehicle-form">
+  <div class="modal" style="max-width:580px">
+    <div class="modal-header">
+      <h2 class="modal-title" id="vehicle-form-title">➕ Add Vehicle</h2>
+      <button class="modal-close" onclick="closeModal('modal-vehicle-form')">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="vehicle-form" onsubmit="submitVehicleForm(event)">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label" for="vf-name">Vehicle Name</label>
+            <input class="form-input" type="text" id="vf-name" placeholder="Honda City" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vf-type">Type</label>
+            <select class="form-input" id="vf-type" required>
+              <option value="">Select type</option>
+              <option value="car">🚗 Car</option>
+              <option value="bike">🏍️ Bike</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vf-fuel">Fuel Type</label>
+            <select class="form-input" id="vf-fuel" required>
+              <option value="">Select fuel</option>
+              <option value="petrol">⛽ Petrol</option>
+              <option value="diesel">🛢️ Diesel</option>
+              <option value="electric">⚡ Electric</option>
+              <option value="hybrid">🌿 Hybrid</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vf-price">Price / Hour (₹)</label>
+            <input class="form-input" type="number" id="vf-price" placeholder="150" min="1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vf-location">Location</label>
+            <input class="form-input" type="text" id="vf-location" placeholder="Mumbai" required>
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="vf-description">Description (optional)</label>
+            <input class="form-input" type="text" id="vf-description" placeholder="Brief vehicle description">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="vf-availability">Availability</label>
+            <select class="form-input" id="vf-availability">
+              <option value="true">✅ Available</option>
+              <option value="false">❌ Unavailable</option>
+            </select>
+          </div>
+        </div>
+        <div class="auth-error" id="vehicle-form-error" style="margin-top:14px"></div>
+        <input type="hidden" id="vf-id">
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-vehicle-form')">Cancel</button>
+      <button class="btn btn-primary" onclick="document.getElementById('vehicle-form').requestSubmit()" id="vehicle-form-btn">Save Vehicle</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

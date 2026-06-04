@@ -1,0 +1,96 @@
+{
+  "vehicles": [
+    {
+      "name": "Honda City",
+      "type": "car",
+      "price_per_hour": 150,
+      "availability_status": true,
+      "fuel_type": "petrol",
+      "location": "Mumbai",
+      "description": "Comfortable sedan, ideal for city and highway drives"
+    },
+    {
+      "name": "Maruti Swift",
+      "type": "car",
+      "price_per_hour": 100,
+      "availability_status": true,
+      "fuel_type": "petrol",
+      "location": "Pune",
+      "description": "Compact hatchback, perfect for daily commutes"
+    },
+    {
+      "name": "Toyota Fortuner",
+      "type": "car",
+      "price_per_hour": 300,
+      "availability_status": true,
+      "fuel_type": "diesel",
+      "location": "Delhi",
+      "description": "Premium SUV for long road trips and family outings"
+    },
+    {
+      "name": "Tata Nexon EV",
+      "type": "car",
+      "price_per_hour": 180,
+      "availability_status": true,
+      "fuel_type": "electric",
+      "location": "Bangalore",
+      "description": "Eco-friendly electric SUV with 300km range"
+    },
+    {
+      "name": "Hyundai Creta",
+      "type": "car",
+      "price_per_hour": 200,
+      "availability_status": true,
+      "fuel_type": "petrol",
+      "location": "Chennai",
+      "description": "Popular mid-size SUV with sunroof and premium features"
+    },
+    {
+      "name": "Royal Enfield Classic 350",
+      "type": "bike",
+      "price_per_hour": 60,
+      "availability_status": true,
+      "fuel_type": "petrol",
+      "location": "Goa",
+      "description": "Iconic cruiser bike, perfect for scenic coastal rides"
+    },
+    {
+      "name": "Bajaj Pulsar NS200",
+      "type": "bike",
+      "price_per_hour": 45,
+      "availability_status": true,
+      "fuel_type": "petrol",
+      "location": "Hyderabad",
+      "description": "Sports bike with powerful 200cc engine"
+    },
+    {
+      "name": "TVS iQube Electric",
+      "type": "bike",
+      "price_per_hour": 35,
+      "availability_status": true,
+      "fuel_type": "electric",
+      "location": "Bangalore",
+      "description": "Silent electric scooter for eco-conscious urban riders"
+    }
+  ],
+  "users": [
+    {
+      "name": "Rahul Sharma",
+      "email": "rahul@example.com",
+      "password": "password123",
+      "role": "customer"
+    },
+    {
+      "name": "Priya Patel",
+      "email": "priya@example.com",
+      "password": "password123",
+      "role": "customer"
+    },
+    {
+      "name": "Admin User",
+      "email": "admin@vrms.com",
+      "password": "admin123",
+      "role": "admin"
+    }
+  ]
+}
